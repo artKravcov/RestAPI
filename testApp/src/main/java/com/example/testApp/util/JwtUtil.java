@@ -14,16 +14,18 @@ import java.util.function.Function;
 @Component
 public class JwtUtil {
 
+    // Ignore changes here, just a quick dirty hack for the JwtUtilTest
+
     @Value("${jwt.secret}")
-    private String secret;
+    protected String secret;
 
     @Value("${jwt.access.expiration}")
-    private long accessExpiration;
+    protected long accessExpiration;
 
     @Value("${jwt.refresh.expiration}")
     public long refreshExpiration;
 
-    private Key getSigningKey() {
+    protected Key getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes());
     }
 
