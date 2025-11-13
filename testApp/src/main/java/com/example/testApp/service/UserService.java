@@ -32,6 +32,8 @@ public class UserService {
     private String uploadsDir;
 
     public String uploadAvatar(String username, MultipartFile file) throws IOException {
+        // Knowing that JwtAuthentication filter sets user details in the SecurityContextHolder,
+        // how could you avoid getting the user from the DB here again?
         Optional<User> userOpt = userRepository.findByUsername(username);
         if (userOpt.isEmpty()) {
             throw new RuntimeException("User not found");
@@ -46,6 +48,7 @@ public class UserService {
         Files.write(filePath, file.getBytes());
         String url = "/uploads/" + fileName;
         user.setAvatarUrl(url);
+        // What will eventually happen if many users upload many avatars?
         userRepository.save(user);
         messagingTemplate.convertAndSendToUser(username, "/topic/avatar", Map.of("type", "avatar_changed", "url", url));  // Updated
         return url;

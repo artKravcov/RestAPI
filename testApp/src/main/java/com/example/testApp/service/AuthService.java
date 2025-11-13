@@ -38,12 +38,13 @@ public class AuthService {
         return generateTokens(username);
     }
 
+    // Are you familiar with Java's functional programming features?
+    // What do you know about streams?
     public Map<String, String> login(String username, String password) {
-        Optional<User> userOpt = userRepository.findByUsername(username);
-        if (userOpt.isEmpty() || !passwordEncoder.matches(password, userOpt.get().getPassword())) {
-            throw new RuntimeException("Invalid credentials");
-        }
-        return generateTokens(username);
+        return userRepository.findByUsername(username)
+            .filter(user -> passwordEncoder.matches(password, user.getPassword()))
+            .map(user -> generateTokens(user.getUsername()))
+            .orElseThrow(() -> new RuntimeException("Invalid credentials"));
     }
 
     public Map<String, String> refreshToken(String refreshToken) {
@@ -52,7 +53,9 @@ public class AuthService {
             throw new RuntimeException("Invalid refresh token");
         }
         String username = tokenOpt.get().getUser().getUsername();
+        // What would be the problem with having the refresh token be single-use?
         refreshTokenRepository.delete(tokenOpt.get());
+        // What would be the problem with issuing a new refresh token whenever it is used?
         return generateTokens(username);
     }
 
@@ -61,6 +64,9 @@ public class AuthService {
             String accessToken = jwtUtil.generateAccessToken(username);
             String refreshTokenStr = jwtUtil.generateRefreshToken(username);
 
+            // You seem to be pretty sure that you already have this user at this point.
+            // I wonder why... ;)
+            // How could you improve the code by changing `generateTokens(String)` function signature?
             User user = userRepository.findByUsername(username).get();
             RefreshToken refreshToken = new RefreshToken();
             refreshToken.setToken(refreshTokenStr);
@@ -70,8 +76,8 @@ public class AuthService {
 
             return Map.of("accessToken", accessToken, "refreshToken", refreshTokenStr);
         } catch (Exception e) {
-            e.printStackTrace();
-            throw new RuntimeException("JWT generation failed: " + e.getMessage());
+            // Why this can be better than your approach?
+            throw new RuntimeException("JWT generation failed", e);
         }
     }
 }
